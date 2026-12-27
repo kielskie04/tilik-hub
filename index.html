@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1" />
+        <title>Tilik — Naive String Matching Iteratif dan Rekursif</title>
+        <link
+            rel="icon"
+            href="aset/tilik.svg" />
+        <link
+            rel="stylesheet"
+            href="aset/fonts.css" />
+        <link
+            rel="stylesheet"
+            href="aset/layar.css" />
+        <script
+            defer
+            src="data/rekam-medis.js"></script>
+        <script
+            defer
+            src="data/acuan.js"></script>
+        <script
+            defer
+            src="src/cocok.js"></script>
+        <script
+            defer
+            src="src/iteratif.js"></script>
+        <script
+            defer
+            src="src/rekursif.js"></script>
+        <script
+            defer
+            src="src/algoritma.js"></script>
+        <script
+            defer
+            src="src/layar.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="wrap bar">
+                <a
+                    class="brand"
+                    href="#eksperimen"
+                    ><img
+                        src="aset/tilik.svg"
+                        alt=""
+                        width="36"
+                        height="36" />Tilik</a
+                >
+                <nav aria-label="Menu utama">
+                    <a
+                        href="#eksperimen"
+                        aria-current="page"
+                        >Eksperimen</a
+                    >
+                    <a href="#cara">Cara kerja</a>
+                    <a href="#tentang">Tentang</a>
+                </nav>
+            </div>
+        </header>
+        <noscript>Aktifkan JavaScript untuk menjalankan eksperimen ini.</noscript>
+        <main class="wrap">
+            <section id="eksperimen">
+                <div class="intro">
+                    <div>
+                        <h1>Pencarian <em>gejala</em></h1>
+                        <p>Hitung frekuensi kata dalam catatan rekam medis, lalu bandingkan waktu pencarian iteratif dan rekursif.</p>
+                    </div>
+                    <img
+                        src="aset/periksa.svg"
+                        alt=""
+                        width="278"
+                        height="133" />
+                </div>
+                <div class="workspace">
+                    <form
+                        id="form"
+                        class="paper options"
+                        novalidate>
+                        <div class="row heading">
+                            <h2>Pengaturan uji</h2>
+                            <button
+                                class="text-btn"
+                                id="resetForm"
+                                type="button"
+                                title="Kembali ke contoh laporan">
+                                <i data-icon="undo"></i>Atur ulang
+                            </button>
+                        </div>
+                        <div class="field">
+                            <label for="source">Sumber teks</label>
+                            <div class="control select">
+                                <i data-icon="file"></i
+                                ><select id="source">
+                                    <option value="medis">Healthcare Dataset</option>
+                                    <option value="sendiri">Teks sendiri</option>
+                                    <option value="terbaik">Kasus terbaik</option>
+                                    <option value="terburuk">Kasus terburuk</option></select
+                                ><i data-icon="down"></i>
+                            </div>
+                            <small
+                                id="sourceInfo"
+                                hidden></small>
+                            <div
+                                id="own"
+                                hidden>
+                                <label for="custom">Teks untuk diuji</label>
+                                <textarea
+                                    id="custom"
+                                    rows="4"
+                                    placeholder="Tempel atau ketik teks di sini"
+                                    maxlength="200000"></textarea>
+                                <small>Gunakan teks tanpa identitas pribadi. Teks diproses di perangkat ini.</small>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="pattern">Pola pencarian</label>
+                            <div class="control">
+                                <i data-icon="search"></i
+                                ><input
+                                    id="pattern"
+                                    value="Asthma"
+                                    placeholder="Kata atau frasa"
+                                    autocomplete="off"
+                                    maxlength="256"
+                                    spellcheck="false" />
+                            </div>
+                            <div
+                                id="suggest"
+                                class="suggest"></div>
+                        </div>
+                        <div class="field">
+                            <div class="row">
+                                <label for="size">Ukuran teks <span>(n)</span></label>
+                                <div class="numeric">
+                                    <input
+                                        id="size"
+                                        inputmode="numeric"
+                                        value="10000"
+                                        maxlength="8"
+                                        aria-describedby="unit" /><span id="unit">karakter</span>
+                                </div>
+                            </div>
+                            <input
+                                type="range"
+                                min="1"
+                                max="100000"
+                                step="1"
+                                value="10000"
+                                id="range"
+                                aria-label="Ukuran teks dalam karakter" />
+                            <div class="row ends"><span id="minimum">1</span><span id="maximum">100.000</span></div>
+                        </div>
+                        <fieldset class="field">
+                            <legend>Algoritma</legend>
+                            <div class="modes">
+                                <label
+                                    ><input
+                                        type="radio"
+                                        name="mode"
+                                        value="keduanya"
+                                        checked /><span>Keduanya</span></label
+                                >
+                                <label
+                                    ><input
+                                        type="radio"
+                                        name="mode"
+                                        value="iteratif" /><span>Iteratif</span></label
+                                >
+                                <label
+                                    ><input
+                                        type="radio"
+                                        name="mode"
+                                        value="rekursif" /><span>Rekursif</span></label
+                                >
+                            </div>
+                        </fieldset>
+                        <p
+                            id="error"
+                            role="alert"
+                            hidden></p>
+                        <button
+                            class="primary"
+                            id="run"
+                            type="submit">
+                            <i data-icon="play"></i><span>Jalankan uji</span>
+                        </button>
+                        <div
+                            id="progress"
+                            hidden>
+                            <progress
+                                value="0"
+                                max="10"></progress>
+                            <div class="row">
+                                <span role="status"></span
+                                ><button
+                                    class="text-btn"
+                                    type="button"
+                                    id="stop">
+                                    Batalkan
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <article
+                        class="paper results"
+                        id="results">
+                        <div class="row heading">
+                            <h2>Waktu eksekusi</h2>
+                            <button
+                                class="source-label"
+                                id="origin"
+                                type="button">
+                                <span>Data laporan</span><i data-icon="info"></i>
+                            </button>
+                        </div>
+                        <p id="scope"></p>
+                        <div
+                            class="stats"
+                            aria-live="polite">
+                            <div><span>Kemunculan</span><strong id="count"></strong></div>
+                            <div>
+                                <span><b class="key it"></b>Iteratif</span><strong id="it"></strong>
+                            </div>
+                            <div>
+                                <span><b class="key re"></b>Rekursif</span><strong id="re"></strong>
+                            </div>
+                        </div>
+                        <div class="plot">
+                            <div
+                                class="chartbox"
+                                tabindex="0"
+                                role="group"
+                                aria-label="Grafik waktu. Gunakan panah kiri dan kanan untuk membaca titik.">
+                                <svg
+                                    id="chart"
+                                    role="img"
+                                    aria-label="Waktu pencarian per ukuran teks"></svg>
+                                <div
+                                    id="tip"
+                                    hidden></div>
+                            </div>
+                        </div>
+                        <p class="insight"><i data-icon="trend"></i><span id="insight"></span></p>
+                    </article>
+                </div>
+                <article class="paper detail">
+                    <div class="row tabs">
+                        <div>
+                            <button
+                                id="tableTab"
+                                aria-pressed="true">
+                                <i data-icon="table"></i>Tabel hasil
+                            </button>
+                            <button
+                                id="matchTab"
+                                aria-pressed="false">
+                                <i data-icon="mark"></i>Temuan <span id="hits"></span>
+                            </button>
+                        </div>
+                        <button
+                            class="text-btn"
+                            id="download">
+                            <i data-icon="save"></i>Unduh CSV
+                        </button>
+                    </div>
+                    <div id="tablePanel">
+                        <div class="scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th data-mini="n">Ukuran teks <span>(n)</span></th>
+                                        <th data-mini="Temuan">Kemunculan</th>
+                                        <th data-mini="Cek">Perbandingan <span>karakter</span></th>
+                                        <th data-mini="Iteratif"><b class="key it"></b>Iteratif <span>(µs)</span></th>
+                                        <th data-mini="Rekursif"><b class="key re"></b>Rekursif <span>(µs)</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rows"></tbody>
+                            </table>
+                        </div>
+                        <p class="mini-note">n = panjang teks, cek = jumlah perbandingan karakter. Waktu dalam µs.</p>
+                        <p
+                            class="foot"
+                            id="method"></p>
+                    </div>
+                    <div
+                        id="matchPanel"
+                        hidden>
+                        <div class="row">
+                            <p id="hitStatus"></p>
+                            <div class="row pager">
+                                <button
+                                    id="back"
+                                    aria-label="Sebelumnya">
+                                    ←</button
+                                ><button
+                                    id="next"
+                                    aria-label="Berikutnya">
+                                    →
+                                </button>
+                            </div>
+                        </div>
+                        <div id="excerpt"></div>
+                        <p
+                            id="hitNote"
+                            class="foot"></p>
+                    </div>
+                </article>
+            </section>
+            <section
+                id="cara"
+                class="reading"
+                hidden>
+                <h1>Cara <em>kerja</em></h1>
+                <p class="lead">Geser pola satu karakter setiap kali. Di setiap posisi, baca dari kiri sampai ada yang berbeda atau seluruh pola cocok.</p>
+                <article class="paper demo">
+                    <div class="row">
+                        <h2>Coba satu pergeseran</h2>
+                        <button
+                            class="text-btn"
+                            id="repeat">
+                            <i data-icon="undo"></i>Ulangi
+                        </button>
+                    </div>
+                    <div class="row demo-fields">
+                        <label
+                            >Teks<input
+                                id="dt"
+                                value="no asthma"
+                                maxlength="14"
+                        /></label>
+                        <label
+                            >Pola<input
+                                id="dp"
+                                value="asthma"
+                                maxlength="14"
+                        /></label>
+                    </div>
+                    <div id="cells"></div>
+                    <p
+                        id="explanation"
+                        aria-live="polite"></p>
+                    <div class="row steps">
+                        <button
+                            class="text-btn"
+                            id="prevStep">
+                            ← Mundur</button
+                        ><span id="step"></span
+                        ><button
+                            class="primary"
+                            id="nextStep">
+                            Lanjut →
+                        </button>
+                    </div>
+                </article>
+                <div class="twocol">
+                    <article>
+                        <h2><b class="key it"></b>Iteratif</h2>
+                        <p>Perulangan memeriksa posisi awal dari 0 sampai n − m. Setiap kali seluruh karakter pola cocok, tambahkan satu ke total. Memori tambahan tetap, Θ(1).</p>
+                    </article>
+                    <article>
+                        <h2><b class="key re"></b>Rekursif</h2>
+                        <p>
+                            Bagi himpunan posisi awal menjadi dua sampai tersisa satu posisi per cabang. Jumlahkan hasilnya. Teks tetap utuh, sehingga kecocokan yang melewati titik tengah tetap
+                            terbaca.
+                        </p>
+                    </article>
+                </div>
+                <h2>Mengapa waktunya berbeda?</h2>
+                <p>
+                    Kedua cara memeriksa k = maks(0, n − m + 1) posisi awal. Untuk k ≥ 1, waktu terbaiknya Θ(k) dan terburuknya Θ(km). Versi rekursif juga mengelola pemanggilan fungsi dengan kedalaman
+                    Θ(1 + log k).
+                </p>
+                <p>Coba teks <strong>aaaa</strong> dan pola <strong>aa</strong>. Posisi 0, 1, dan 2 semuanya cocok. Pencarian menghitung ketiganya meskipun saling tumpang tindih.</p>
+                <a
+                    href="#eksperimen"
+                    class="jump"
+                    >Kembali ke eksperimen →</a
+                >
+            </section>
+            <section
+                id="tentang"
+                class="reading"
+                hidden>
+                <h1>Tentang <em>Tilik</em></h1>
+                <p class="lead">Tilik membandingkan dua cara menjalankan <i>naive string matching</i> untuk menghitung seberapa sering sebuah kata muncul dalam catatan rekam medis.</p>
+                <h2>Apa yang dihitung?</h2>
+                <p>Pencarian mengabaikan perbedaan huruf besar dan kecil. Pola yang menjadi bagian dari kata lain juga dihitung, misalnya “normal” di dalam “Abnormal”.</p>
+                <h2>Dari mana teksnya?</h2>
+                <p>
+                    <strong>Healthcare Dataset</strong> memuat 668 baris pertama dari 55.500 baris
+                    <a
+                        href="https://www.kaggle.com/datasets/prasad22/healthcare-dataset"
+                        target="_blank"
+                        rel="noopener"
+                        >data Kaggle</a
+                    >
+                    karya Prasad Patil (versi 2, CC0). Satu baris CSV menjadi satu catatan, dengan isi dan urutan asli. Dataset sintetis ini tidak memiliki kolom gejala, sehingga kata yang dicari
+                    diambil dari kolom <i>Medical Condition</i>.
+                </p>
+                <p><strong>Teks sendiri</strong> diproses secara lokal. Gunakan teks tanpa identitas pasien. Dua pilihan lainnya memakai karakter berulang untuk menguji batas jumlah perbandingan.</p>
+                <h2>Tim BISMILAH LULUS SSS</h2>
+                <dl class="team">
+                    <div>
+                        <dt>Khalid Ahmad Naufal Iswahyudi</dt>
+                        <dd>103012500257</dd>
+                    </div>
+                    <div>
+                        <dt>Alif Zaidan Zidna Fann</dt>
+                        <dd>103012500050</dd>
+                    </div>
+                    <div>
+                        <dt>Visky Muji Ramadhan</dt>
+                        <dd>103012500324</dd>
+                    </div>
+                </dl>
+                <p>Analisis Kompleksitas Algoritma · Telkom University · Ganjil 2026/2027</p>
+            </section>
+        </main>
+        <footer class="wrap row"><span>Analisis Kompleksitas Algoritma</span><span>IF-49-02 &nbsp; / &nbsp; 2026–2027</span></footer>
+        <dialog id="info">
+            <div class="row">
+                <h2>Metode pengukuran</h2>
+                <button
+                    class="text-btn"
+                    id="close"
+                    aria-label="Tutup">
+                    ✕
+                </button>
+            </div>
+            <p id="originNote"></p>
+            <p>Setiap ukuran mengambil <b>n karakter pertama</b> dari sumber. Teks dan pola diubah ke huruf kecil setelah normalisasi NFC. Spasi dan pergantian baris ikut dihitung.</p>
+            <p>Pengukuran memakai median waktu per pencarian. Pemanasan, penyiapan teks, pemeriksaan hasil, dan pembuatan grafik berada di luar waktu yang dilaporkan.</p>
+            <p>Satu mikrodetik (µs) sama dengan 0,001 milidetik. Waktu dapat berubah mengikuti perangkat dan beban sistem.</p>
+        </dialog>
+    </body>
+</html>
